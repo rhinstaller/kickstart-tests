@@ -130,7 +130,7 @@ fi
 
 
 # Return useful information to stdout
-if [ "$DISCINFO_VER" = "eln" ]; then
+if [[ "$DISCINFO_VER" == "Fedora ELN "* ]]; then
     echo "NAME=fedora-eln"
 else
     echo "NAME=$(. "$ISO_TMP/os-release"; echo "$ID")"

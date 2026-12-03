@@ -241,7 +241,10 @@ Problem starting virtual install: %s
         log.debug("shutting down %s", self._virt_name)
         launcher = ProcessLauncher(False)
         launcher.run_process(["virsh", "destroy", self._virt_name])
-        launcher.run_process(["virsh", "undefine", self._virt_name])
+        undefine_args = ["virsh", "undefine", self._virt_name]
+        if self._enable_uefi:
+            undefine_args.append("--nvram")
+        launcher.run_process(undefine_args)
         launcher.run_process(["virsh", "pool-destroy", pool_name])
         launcher.run_process(["virsh", "pool-undefine", pool_name])
 

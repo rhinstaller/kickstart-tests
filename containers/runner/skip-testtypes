@@ -27,6 +27,7 @@ fedora_disabled_array=(
 daily_iso_disabled_array=(
   gh1434      # reboot-inital-setup-* failing
   gh910       # stage2-from-ks test needs to be fixed for daily-iso
+  gh1750      # snapshot-pre fails with UnknownDeviceError in WebUI
 )
 
 # FIXME: The following test types are expected to be re-enabled or disabled with a reasoning

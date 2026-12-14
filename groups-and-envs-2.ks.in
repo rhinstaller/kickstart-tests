@@ -12,9 +12,9 @@
 # (1) Test that you can remove a group that's part of an environment.
 %ksappend payload/environment2.ks
 
-# (2) Test that you can add and then remove a group.
-@dns-server
--@dns-server
+# (2) Test that you can add and then remove a standalone group.
+@smb-server
+-@smb-server
 
 # (3) Test that --optional works.
 @container-management --optional
@@ -50,11 +50,9 @@ if [[ $? == 0 ]]; then
     echo "*** package ${REMOVED_PACKAGE} from a group removed from the environment was installed" >> /root/RESULT
 fi
 
-# Testing #2 - bind-chroot is part of the tested group, and should not be installed.
-# bind-chroot being part of the group is checked in groups-and-envs-1
-rpm -q bind-chroot
-if [[ $? == 0 ]]; then
-    echo '*** group containing bind-chroot should not have been installed' >> /root/RESULT
+# Testing #2 - samba is mandatory in smb-server and should not be installed.
+if rpm -q samba; then
+    echo '*** smb-server group should not have been installed' >> /root/RESULT
 fi
 
 # Testing #3 - toolbox is optional part of container-management,

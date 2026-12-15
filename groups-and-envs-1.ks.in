@@ -6,9 +6,8 @@
 
 %packages
 %ksappend payload/environment1.ks
-@dns-server
+@web-server
 %end
-
 
 %post
 
@@ -28,10 +27,9 @@ if [[ $? != 0 ]]; then
     echo "*** package ${SENTINEL_PACKAGE} mandatory for the environment was not installed" >> /root/RESULT
 fi
 
-# bind-chroot is mandatory in dns-server group
-rpm -q bind-chroot
-if [[ $? != 0 ]]; then
-    echo "*** dns-server group was not installed" >> /root/RESULT
+# httpd is mandatory in the web-server group.
+if ! rpm -q httpd; then
+    echo '*** web-server group was not installed' >> /root/RESULT
 fi
 
 %ksappend validation/success_if_result_empty.ks

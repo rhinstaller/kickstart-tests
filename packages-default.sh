@@ -22,3 +22,16 @@
 TESTTYPE="packaging payload skip-on-rhel"
 
 . ${KSTESTDIR}/functions.sh
+
+prepare_disks() {
+    local tmpdir=$1
+    local disk_size=10G
+
+    if [[ ${PLATFORM_NAME} == "fedora-eln" ]]; then
+        # ELN's default package environment does not fit on the 10 GiB disk.
+        disk_size=12G
+    fi
+
+    qemu-img create -q -f qcow2 "${tmpdir}/disk-a.img" "${disk_size}" || return
+    echo "${tmpdir}/disk-a.img"
+}

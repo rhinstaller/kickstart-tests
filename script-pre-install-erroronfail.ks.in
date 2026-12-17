@@ -1,0 +1,14 @@
+%ksappend repos/default.ks
+%ksappend common/common_no_payload.ks
+%ksappend payload/default_packages.ks
+
+text --non-interactive
+
+%pre-install --erroronfail
+exit 42
+%end
+
+# This script must not run after the fatal error.
+%pre-install
+echo "PRE_INSTALL_AFTER_FAILURE_RAN"
+%end

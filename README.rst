@@ -157,6 +157,16 @@ A kickstart test consists of two files:
   NOTE: The fragments (%ksappend) mechanism does not work together with
   KICKSTART_NAME setting (%ksappend is not applied).
 
+Testing expected installer errors
+---------------------------------
+
+If an expected installer error produces a Python traceback, override
+``expected_anaconda_exceptions()`` in the test's ``.sh`` file and print the
+expected exception type names, including their module for custom types.
+Other errors still fail the test. Use ``validate()`` to check that the
+expected error actually occurred and that the installer behaved as intended.
+See ``script-pre-install-erroronfail.sh`` for an example.
+
 Chapter 4. Environment Variables
 ================================
 

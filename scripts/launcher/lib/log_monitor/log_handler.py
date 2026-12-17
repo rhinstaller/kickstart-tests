@@ -22,6 +22,12 @@ from pylorax.monitor import LogRequestHandler
 
 class VirtualLogRequestHandler(LogRequestHandler):
 
+    def __init__(self, *args, expected_exceptions=(), **kwargs):
+        self._expected_exceptions = expected_exceptions
+        self._traceback_headers = {}
+        self._expected_causes = {}
+        super().__init__(*args, **kwargs)
+
     # Specify the error lines you want to ignore.
     ignored_simple_tests = [
         # shadow-utils CRIT messages, gh1061 BZ2265291
@@ -73,4 +79,49 @@ class VirtualLogRequestHandler(LogRequestHandler):
             if t in line:
                 return
 
+        if self._expected_exceptions and self._check_anaconda_traceback(line):
+            return
+
         super().iserror(line)
+
+    def _check_anaconda_traceback(self, line):
+        """Defer each module's traceback header until we see its exception."""
+        fields = line.split(maxsplit=2)
+        if len(fields) != 3:
+            return False
+
+        source, _, message = fields[2].partition(":")
+        if not source.startswith("org.fedoraproject.Anaconda."):
+            return False
+
+        if message == "The above exception was the direct cause of the following exception:":
+            if source in self._expected_causes:
+                self._expected_causes[source] = True
+            return False
+
+        if message.endswith("Traceback (most recent call last):"):
+            previous = self._traceback_headers.get(source)
+            if previous:
+                super().iserror(previous[0])
+            expected_cause = self._expected_causes.pop(source, False)
+            self._traceback_headers[source] = (line, expected_cause)
+            return True
+
+        # Stack frames are indented; the exception type at the end is not.
+        if source in self._traceback_headers and message and not message[0].isspace():
+            header, expected_cause = self._traceback_headers.pop(source)
+            error_type = message.partition(":")[0]
+            if error_type in self._expected_exceptions:
+                # Only the explicit direct-cause line links this to the next traceback.
+                self._expected_causes[source] = False
+            elif not (expected_cause and error_type == "pyanaconda.errors.HandledInstallationError"):
+                super().iserror(header)
+
+        return False
+
+    def finish(self):
+        # A truncated traceback is not an expected exception.
+        if self._traceback_headers and not self.server.log_error:
+            header, _ = next(iter(self._traceback_headers.values()))
+            super().iserror(header)
+        super().finish()

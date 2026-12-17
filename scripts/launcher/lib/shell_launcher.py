@@ -175,6 +175,11 @@ class ShellLauncher(ProcessLauncher):
         out.check_ret_code_with_exception()
         return out.stdout
 
+    def expected_anaconda_exceptions(self):
+        out = self._run_shell_func("expected_anaconda_exceptions")
+        out.check_ret_code_with_exception()
+        return out.stdout_as_array
+
     def get_timeout(self):
         """Per test timeout override.
 

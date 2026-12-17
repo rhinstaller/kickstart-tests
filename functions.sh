@@ -111,6 +111,12 @@ additional_runner_args() {
     echo ""
 }
 
+# List expected Python exception types, including the module for custom types.
+# This permits their Anaconda tracebacks; validate must still check the outcome.
+expected_anaconda_exceptions() {
+    :
+}
+
 
 boot_args() {
     echo ""

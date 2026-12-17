@@ -128,6 +128,10 @@ case $1 in
         msg="$(additional_runner_args)"
         ret=$?
         ;;
+    expected_anaconda_exceptions)
+        msg="$(expected_anaconda_exceptions)"
+        ret=$?
+        ;;
     get_timeout)
         msg="$(get_timeout)"
         ret=$?

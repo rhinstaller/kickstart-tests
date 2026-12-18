@@ -15,8 +15,8 @@ function check_proxy_settings() {
     httpsdir=$(echo "$KSTEST_URL" | grep -e 'https:')
 
     if [ "$httpslist" ]; then
-        # check for CONNECT request to mirrorlist host
-        grep -q "CONNECT $httpslist " $tmpdir/proxy/access.log
+        # Squid may include the port after the CONNECT host.
+        grep -Fq -e "CONNECT $httpslist " -e "CONNECT $httpslist:" "$tmpdir/proxy/access.log"
         if [[ $? -ne 0 ]]; then
             echo 'Connection to TLS mirrorlist server was not proxied' >> $tmpdir/RESULT
         fi

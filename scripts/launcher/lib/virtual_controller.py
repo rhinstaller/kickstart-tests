@@ -251,9 +251,10 @@ Problem starting virtual install: %s
 
 class VirtualManager(object):
 
-    def __init__(self, virtual_configuration: VirtualConfiguration):
+    def __init__(self, virtual_configuration: VirtualConfiguration, expected_exceptions=()):
         super().__init__()
         self._conf = virtual_configuration
+        self._expected_exceptions = expected_exceptions
 
     def _start_virt_install(self, install_log):
         """
@@ -264,7 +265,8 @@ class VirtualManager(object):
         This uses virt-install with a boot.iso and a kickstart to create a disk
         image.
         """
-        log_monitor = LogMonitor(install_log, timeout=self._conf.timeout)
+        log_monitor = LogMonitor(install_log, timeout=self._conf.timeout,
+                                 expected_exceptions=self._expected_exceptions)
 
         kernel_args = ""
         if self._conf.kernel_args:

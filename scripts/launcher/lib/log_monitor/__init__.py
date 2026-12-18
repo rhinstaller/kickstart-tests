@@ -19,6 +19,8 @@
 #
 # Red Hat Author(s): Jiri Konecny <jkonecny@redhat.com>
 
+from functools import partial
+
 from lib.utils import is_dry_run, disable_on_dry_run
 from pylorax.monitor import LogMonitor as LoraxLogMonitor
 
@@ -26,7 +28,8 @@ from .log_handler import VirtualLogRequestHandler
 
 
 class LogMonitor(object):
-    def __init__(self, install_log, timeout, log_request_handler_class=None):
+    def __init__(self, install_log, timeout, log_request_handler_class=None,
+                 expected_exceptions=()):
         """Monitor VM logs and reacts properly on what happens there.
 
         :param str install_log: path where to store installation log
@@ -34,12 +37,19 @@ class LogMonitor(object):
         :param log_request_handler_class: class compatible with
                                           pylorax.monitor.LogRequestHandler
                                           Use VirtualLogRequestHandler if not set.
+        :param expected_exceptions: Anaconda exception types allowed by the
+                                    default handler for this test run only.
         """
         self._install_log = install_log
         self._timeout = timeout
 
         if log_request_handler_class:
             self._log_request_handler_class = log_request_handler_class
+        elif expected_exceptions:
+            self._log_request_handler_class = partial(
+                VirtualLogRequestHandler,
+                expected_exceptions=frozenset(expected_exceptions)
+            )
         else:
             self._log_request_handler_class = VirtualLogRequestHandler
 

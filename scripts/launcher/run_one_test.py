@@ -109,7 +109,7 @@ class Runner(object):
 
             v_conf = self._create_virtual_conf(log_path)
 
-            virt_manager = VirtualManager(v_conf)
+            virt_manager = VirtualManager(v_conf, self._shell.expected_anaconda_exceptions())
 
             try:
                 virt_manager.run()
